@@ -2,10 +2,29 @@
   import { enhance } from "$app/forms";
   import { supabase } from "#lib/supabaseClient.js";
   import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
 
   let { data, form } = $props();
 
+  let selectedMood = $state(data.mood ?? "");
+  let selectedRating = $state(data.minRating ?? 0);
+
+  function applyFilter() {
+    const params = new URLSearchParams();
+    if (selectedMood) params.set("mood", selectedMood);
+    if (selectedRating) params.set("rating", selectedRating);
+    goto(`/?${params.toString()}`, { reset: false });
+  }
+
+  function resetFilter() {
+    selectedMood = "";
+    selectedRating = 0;
+    goto("/", { reset: false });
+  }
   let posts = $state(data.posts ?? []);
+  $effect(() => {
+    posts = data.posts ?? [];
+  });
   let user = $derived(data.user);
   let submitting = $state(false);
 
@@ -38,7 +57,36 @@
 
 <div class="max-w-2xl mx-auto p-4 space-y-6">
   <h1 class="text-2xl font-bold">Vibe — Rate My Day</h1>
+  <div class="flex gap-2 items-center text-sm">
+    <select
+      bind:value={selectedMood}
+      onchange={applyFilter}
+      class="border p-2 rounded"
+    >
+      <option value="">Semua mood</option>
+      <option value="happy">Happy</option>
+      <option value="capek">Capek</option>
+      <option value="produktif">Produktif</option>
+      <option value="biasa">Biasa</option>
+    </select>
 
+    <select
+      bind:value={selectedRating}
+      onchange={applyFilter}
+      class="border p-2 rounded"
+    >
+      <option value={0}>Semua rating</option>
+      <option value={5}>⭐⭐⭐⭐⭐</option>
+      <option value={4}>⭐⭐⭐⭐+</option>
+      <option value={3}>⭐⭐⭐+</option>
+    </select>
+
+    {#if selectedMood || selectedRating}
+      <button onclick={resetFilter} class="text-red-500 underline">
+        Reset
+      </button>
+    {/if}
+  </div>
   {#if user}
     <form
       method="POST"
@@ -56,12 +104,13 @@
         <p class="text-red-500 text-sm">{form.message}</p>
       {/if}
 
-      <input
-        name="mood"
-        placeholder="Mood hari ini (cth: happy, capek)"
-        class="w-full border p-2 rounded"
-        required
-      />
+      <select name="mood" class="w-full border p-2 rounded" required>
+        <option value="">Pilih mood</option>
+        <option value="happy">Happy</option>
+        <option value="capek">Capek</option>
+        <option value="produktif">Produktif</option>
+        <option value="biasa">Biasa</option>
+      </select>
       <input
         name="highlight"
         placeholder="Highlight hari ini"
@@ -139,11 +188,11 @@
                 class="mt-2 space-y-2"
               >
                 <input type="hidden" name="id" value={post.id} />
-                <input
-                  name="mood"
-                  value={post.mood}
-                  class="w-full border p-1 rounded text-sm"
-                />
+                <select name="mood" class="w-full border p-1 rounded text-sm">
+                  {#each ["happy", "capek", "produktif", "biasa"] as m}
+                    <option value={m} selected={post.mood === m}>{m}</option>
+                  {/each}
+                </select>
                 <input
                   name="highlight"
                   value={post.highlight}
