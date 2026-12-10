@@ -29,6 +29,7 @@
 
     return () => supabase.removeChannel(channel);
   });
+  let editingId = $state(null);
 </script>
 
 <div class="max-w-2xl mx-auto p-4 space-y-6">
@@ -69,7 +70,7 @@
 </button>
     </form>
   {:else}
-    <p class="text-sm"><a href="/login" class="underline">Login</a> untuk posting.</p>
+    <p class="text-sm text-gray-500">Login untuk posting.</p>
   {/if}
 
   <div class="space-y-3">
@@ -79,6 +80,40 @@
           <span>{post.mood} · {'⭐'.repeat(post.rating ?? 0)}</span>
           <span>{new Date(post.created_at).toLocaleString('id-ID')}</span>
         </div>
+        {#if user && post.user_id === user.id}
+  <div class="flex gap-2 mt-2 text-xs">
+    <button
+      onclick={() => (editingId = editingId === post.id ? null : post.id)}
+      class="text-blue-500 hover:underline"
+    >
+      {editingId === post.id ? 'Batal' : 'Edit'}
+    </button>
+    <form
+      method="POST"
+      action="?/delete"
+      use:enhance
+      onsubmit={(e) => { if (!confirm('Hapus post ini?')) e.preventDefault(); }}
+    >
+      <input type="hidden" name="id" value={post.id} />
+      <button class="text-red-500 hover:underline">Hapus</button>
+    </form>
+  </div>
+
+  {#if editingId === post.id}
+    <form method="POST" action="?/update" use:enhance class="mt-2 space-y-2">
+      <input type="hidden" name="id" value={post.id} />
+      <input name="mood" value={post.mood} class="w-full border p-1 rounded text-sm" />
+      <input name="highlight" value={post.highlight} class="w-full border p-1 rounded text-sm" />
+      <input name="song" value={post.song ?? ''} class="w-full border p-1 rounded text-sm" />
+      <select name="rating" class="w-full border p-1 rounded text-sm">
+        {#each [5,4,3,2,1] as r}
+          <option value={r} selected={post.rating === r}>{'⭐'.repeat(r)}</option>
+        {/each}
+      </select>
+      <button class="bg-black text-white px-3 py-1 rounded text-xs">Simpan</button>
+    </form>
+  {/if}
+{/if}
         <p class="mt-1">{post.highlight}</p>
         {#if post.song}<p class="text-sm text-gray-600">🎵 {post.song}</p>{/if}
       </div>

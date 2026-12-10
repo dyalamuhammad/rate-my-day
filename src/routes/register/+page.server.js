@@ -1,5 +1,11 @@
 import { fail, redirect } from "@sveltejs/kit";
 
+export async function load({ locals }) {
+  const { user } = await locals.safeGetSession();
+  if (user) throw redirect(303, "/");
+  return {};
+}
+
 export const actions = {
   default: async ({ request, locals }) => {
     const form = await request.formData();

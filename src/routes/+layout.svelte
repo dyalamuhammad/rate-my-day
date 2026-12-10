@@ -1,13 +1,25 @@
-<script lang="ts">
- import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
-	import type { LayoutProps } from './$types';
-
-	let { children }: LayoutProps = $props();
+<script>
+  import '../app.css';
+  let { data, children } = $props();
 </script>
 
-<svelte:head>
-	<link rel="icon" href={favicon} />
-</svelte:head>
+<nav class="border-b bg-white">
+  <div class="max-w-2xl mx-auto p-4 flex justify-between items-center">
+    <a href="/" class="font-bold">Vibe</a>
+    <div class="flex gap-4 text-sm items-center">
+      {#if data.user}
+        <a href="/me" class="hover:underline">{data.user.email}</a>
+        <form method="POST" action="/logout">
+          <button class="text-red-500 hover:underline">Logout</button>
+        </form>
+      {:else}
+        <a href="/login" class="hover:underline">Login</a>
+        <a href="/register" class="hover:underline">Register</a>
+      {/if}
+    </div>
+  </div>
+</nav>
 
-{@render children()}
+<main>
+  {@render children()}
+</main>
