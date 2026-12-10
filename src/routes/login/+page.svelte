@@ -1,5 +1,5 @@
 <script>
-  import { enhance } from '$app/forms';
+  import { enhance } from "$app/forms";
   let { form } = $props();
 </script>
 
@@ -11,18 +11,14 @@
       <p class="text-red-500 text-sm">{form.message}</p>
     {/if}
 
-    <form method="POST" use:enhance class="space-y-3">
-      <input name="email" type="email" placeholder="Email" required
-        class="w-full border p-2 rounded" />
-      <input name="password" type="password" placeholder="Password" required
-        class="w-full border p-2 rounded" />
+    <form method="POST" use:enhance>
       <button class="w-full bg-black text-white py-2 rounded hover:bg-gray-800">
-        Login
+        Lanjut dengan Google
       </button>
     </form>
 
-    <p class="text-sm text-center text-gray-600">
-      Belum punya akun? <a href="/register" class="underline">Register</a>
+    <p class="text-sm text-center text-gray-500">
+      <a href="/" class="underline">Kembali ke feed</a>
     </p>
   </div>
 </div>

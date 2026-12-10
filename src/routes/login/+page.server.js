@@ -7,17 +7,15 @@ export async function load({ locals }) {
 }
 
 export const actions = {
-  default: async ({ request, locals }) => {
-    const form = await request.formData();
-    const email = form.get("email");
-    const password = form.get("password");
-
-    const { error } = await locals.supabase.auth.signInWithPassword({
-      email,
-      password,
+  default: async ({ locals, url }) => {
+    const { data, error } = await locals.supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${url.origin}/auth/callback`,
+      },
     });
-    if (error) return fail(400, { message: error.message });
 
-    throw redirect(303, "/");
+    if (error) return fail(400, { message: error.message });
+    throw redirect(303, data.url, { external: true });
   },
 };
