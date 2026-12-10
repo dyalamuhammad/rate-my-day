@@ -1,7 +1,7 @@
 <script>
-  import { enhance } from '$app/forms';
-  import { supabase } from '#lib/supabaseClient.js';
-  import { onMount } from 'svelte';
+  import { enhance } from "$app/forms";
+  import { supabase } from "#lib/supabaseClient.js";
+  import { onMount } from "svelte";
 
   let { data, form } = $props();
 
@@ -10,26 +10,30 @@
   let submitting = $state(false);
 
   onMount(() => {
+    loading = false;
     const channel = supabase
-      .channel('vibe_feed')
+      .channel("vibe_feed")
       .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'vibe_posts' },
+        "postgres_changes",
+        { event: "*", schema: "public", table: "vibe_posts" },
         (payload) => {
-          if (payload.eventType === 'INSERT') {
+          if (payload.eventType === "INSERT") {
             posts = [payload.new, ...posts];
-          } else if (payload.eventType === 'DELETE') {
+          } else if (payload.eventType === "DELETE") {
             posts = posts.filter((p) => p.id !== payload.old.id);
-          } else if (payload.eventType === 'UPDATE') {
-            posts = posts.map((p) => (p.id === payload.new.id ? payload.new : p));
+          } else if (payload.eventType === "UPDATE") {
+            posts = posts.map((p) =>
+              p.id === payload.new.id ? payload.new : p,
+            );
           }
-        }
+        },
       )
       .subscribe();
 
     return () => supabase.removeChannel(channel);
   });
   let editingId = $state(null);
+  let loading = $state(true);
 </script>
 
 <div class="max-w-2xl mx-auto p-4 space-y-6">
@@ -39,22 +43,36 @@
     <form
       method="POST"
       action="?/create"
-     use:enhance={() => {
-            submitting = true;
-            return async ({ update }) => {
-            await update();
-            submitting = false;
-            };
-        }}
+      use:enhance={() => {
+        submitting = true;
+        return async ({ update }) => {
+          await update();
+          submitting = false;
+        };
+      }}
       class="space-y-3 border p-4 rounded"
     >
       {#if form?.message}
         <p class="text-red-500 text-sm">{form.message}</p>
       {/if}
 
-      <input name="mood" placeholder="Mood hari ini (cth: happy, capek)" class="w-full border p-2 rounded" required />
-      <input name="highlight" placeholder="Highlight hari ini" class="w-full border p-2 rounded" required />
-      <input name="song" placeholder="Lagu yang lagi diputar (opsional)" class="w-full border p-2 rounded" />
+      <input
+        name="mood"
+        placeholder="Mood hari ini (cth: happy, capek)"
+        class="w-full border p-2 rounded"
+        required
+      />
+      <input
+        name="highlight"
+        placeholder="Highlight hari ini"
+        class="w-full border p-2 rounded"
+        required
+      />
+      <input
+        name="song"
+        placeholder="Lagu yang lagi diputar (opsional)"
+        class="w-full border p-2 rounded"
+      />
       <select name="rating" class="w-full border p-2 rounded">
         <option value="5">⭐⭐⭐⭐⭐</option>
         <option value="4">⭐⭐⭐⭐</option>
@@ -62,61 +80,99 @@
         <option value="2">⭐⭐</option>
         <option value="1">⭐</option>
       </select>
-    <button
-  disabled={submitting}
-  class="bg-black text-white px-4 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
->
-  {submitting ? 'Posting...' : 'Post'}
-</button>
+      <button
+        disabled={submitting}
+        class="bg-black text-white px-4 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {submitting ? "Posting..." : "Post"}
+      </button>
     </form>
   {:else}
     <p class="text-sm text-gray-500">Login untuk posting.</p>
   {/if}
 
   <div class="space-y-3">
-    {#each posts as post (post.id)}
-      <div class="border p-4 rounded">
-        <div class="flex justify-between text-sm text-gray-500">
-          <span>{post.mood} · {'⭐'.repeat(post.rating ?? 0)}</span>
-          <span>{new Date(post.created_at).toLocaleString('id-ID')}</span>
-        </div>
-        {#if user && post.user_id === user.id}
-  <div class="flex gap-2 mt-2 text-xs">
-    <button
-      onclick={() => (editingId = editingId === post.id ? null : post.id)}
-      class="text-blue-500 hover:underline"
-    >
-      {editingId === post.id ? 'Batal' : 'Edit'}
-    </button>
-    <form
-      method="POST"
-      action="?/delete"
-      use:enhance
-      onsubmit={(e) => { if (!confirm('Hapus post ini?')) e.preventDefault(); }}
-    >
-      <input type="hidden" name="id" value={post.id} />
-      <button class="text-red-500 hover:underline">Hapus</button>
-    </form>
-  </div>
+    {#if loading}
+      <p class="text-sm text-gray-500">Memuat feed...</p>
+    {:else if posts.length === 0}
+      <p class="text-sm text-gray-500">
+        Belum ada vibe hari ini. Jadi yang pertama!
+      </p>
+    {:else}
+      {#each posts as post (post.id)}
+        <div
+          class="border p-4 rounded{user && post.user_id === user.id
+            ? 'border-black'
+            : ''}"
+        >
+          <div class="flex justify-between text-sm text-gray-500">
+            <span>{post.mood} · {"⭐".repeat(post.rating ?? 0)}</span>
+            <span>{new Date(post.created_at).toLocaleString("id-ID")}</span>
+          </div>
+          {#if user && post.user_id === user.id}
+            <div class="flex gap-2 mt-2 text-xs">
+              <button
+                onclick={() =>
+                  (editingId = editingId === post.id ? null : post.id)}
+                class="text-blue-500 hover:underline"
+              >
+                {editingId === post.id ? "Batal" : "Edit"}
+              </button>
+              <form
+                method="POST"
+                action="?/delete"
+                use:enhance
+                onsubmit={(e) => {
+                  if (!confirm("Hapus post ini?")) e.preventDefault();
+                }}
+              >
+                <input type="hidden" name="id" value={post.id} />
+                <button class="text-red-500 hover:underline">Hapus</button>
+              </form>
+            </div>
 
-  {#if editingId === post.id}
-    <form method="POST" action="?/update" use:enhance class="mt-2 space-y-2">
-      <input type="hidden" name="id" value={post.id} />
-      <input name="mood" value={post.mood} class="w-full border p-1 rounded text-sm" />
-      <input name="highlight" value={post.highlight} class="w-full border p-1 rounded text-sm" />
-      <input name="song" value={post.song ?? ''} class="w-full border p-1 rounded text-sm" />
-      <select name="rating" class="w-full border p-1 rounded text-sm">
-        {#each [5,4,3,2,1] as r}
-          <option value={r} selected={post.rating === r}>{'⭐'.repeat(r)}</option>
-        {/each}
-      </select>
-      <button class="bg-black text-white px-3 py-1 rounded text-xs">Simpan</button>
-    </form>
-  {/if}
-{/if}
-        <p class="mt-1">{post.highlight}</p>
-        {#if post.song}<p class="text-sm text-gray-600">🎵 {post.song}</p>{/if}
-      </div>
-    {/each}
+            {#if editingId === post.id}
+              <form
+                method="POST"
+                action="?/update"
+                use:enhance
+                class="mt-2 space-y-2"
+              >
+                <input type="hidden" name="id" value={post.id} />
+                <input
+                  name="mood"
+                  value={post.mood}
+                  class="w-full border p-1 rounded text-sm"
+                />
+                <input
+                  name="highlight"
+                  value={post.highlight}
+                  class="w-full border p-1 rounded text-sm"
+                />
+                <input
+                  name="song"
+                  value={post.song ?? ""}
+                  class="w-full border p-1 rounded text-sm"
+                />
+                <select name="rating" class="w-full border p-1 rounded text-sm">
+                  {#each [5, 4, 3, 2, 1] as r}
+                    <option value={r} selected={post.rating === r}>
+                      {"⭐".repeat(r)}
+                    </option>
+                  {/each}
+                </select>
+                <button class="bg-black text-white px-3 py-1 rounded text-xs">
+                  Simpan
+                </button>
+              </form>
+            {/if}
+          {/if}
+          <p class="mt-1">{post.highlight}</p>
+          {#if post.song}<p class="text-sm text-gray-600">
+              🎵 {post.song}
+            </p>{/if}
+        </div>
+      {/each}
+    {/if}
   </div>
 </div>
