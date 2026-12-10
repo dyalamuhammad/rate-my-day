@@ -68,9 +68,17 @@ create table vibe_posts (
 
 ## Run Locally
 
+```bash
 git clone https://github.com/dyalamuhammad/rate-my-day.git
+```
+
+```bash
 cd rate-my-day
+```
+
+```bash
 npm install
+```
 
 PUBLIC_SUPABASE_URL=your_supabase_url
 PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_key
