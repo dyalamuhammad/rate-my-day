@@ -1,56 +1,87 @@
-# sv
+# Vibe — Rate My Day
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A minimal social app to share your daily vibe: mood, highlight, song, and rating. Built as my first SvelteKit project after years of Next.js.
 
-## Creating a project
+🔗 **Live Demo**: https://rate-my-day.vercel.app
 
-If you're seeing this, you've probably already done this step. Congrats!
+![Vibe Screenshot](./static/og_desktop.png)
 
-```sh
-# create a new project
-npx sv create my-app
+## Features
+
+- **Google OAuth** — login with Google, no email/password friction
+- **Public feed** — anyone can browse, no login required
+- **Post your vibe** — mood, daily highlight, song, rating 1–5
+- **Realtime sync** — new posts appear instantly across tabs/devices
+- **CRUD** — edit & delete your own posts
+- **Filter** — by mood and minimum rating
+- **PWA-ready** — installable, custom favicon & iOS home screen icon
+
+## Tech Stack
+
+| Layer     | Tech                                |
+| --------- | ----------------------------------- |
+| Framework | SvelteKit 3 + Svelte 5 (runes)      |
+| Styling   | Tailwind CSS                        |
+| Backend   | Supabase (Postgres, Auth, Realtime) |
+| Auth      | Google OAuth via Supabase           |
+| Deploy    | Vercel                              |
+
+## Why SvelteKit?
+
+Coming from Next.js, I wanted to feel the difference firsthand. Key takeaways:
+
+- **Less boilerplate** — `+page.server.js` with `load` + `actions` replaces API routes for most cases
+- **Fine-grained reactivity** — `$state`, `$derived`, `$effect` feel closer to plain JS than React hooks
+- **Smaller bundles** — no virtual DOM, compiled output is lean
+- **Realtime is trivial** — Supabase channel subscription in `onMount` just works
+
+## Project Structure
+
+src/
+├── hooks.server.js # Supabase session per request
+├── lib/
+│ ├── supabaseClient.js # browser client
+│ └── supabaseServer.js # server client
+└── routes/
+├── +layout.server.js # pass user to all pages
+├── +layout.svelte # navbar + slot
+├── +page.server.js # feed load + create/update/delete actions
+├── +page.svelte # feed + form + filter + realtime
+├── auth/callback/+server.js # OAuth callback
+├── login/ # Google login
+├── logout/ # sign out
+└── me/ # user's own posts
+
+## Database Schema
+
+```sql
+create table vibe_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users not null,
+  mood text not null,
+  highlight text not null,
+  song text,
+  rating int check (rating between 1 and 5),
+  created_at timestamptz default now()
+);
 ```
 
-To recreate this project with the same configuration:
+## Run Locally
 
-```sh
-# recreate this project
-npx sv@1.8.0 create --template minimal --types ts --install npm rate-my-day
-```
+git clone https://github.com/dyalamuhammad/rate-my-day.git
+cd rate-my-day
+npm install
 
-## Adding features
+PUBLIC_SUPABASE_URL=your_supabase_url
+PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_key
 
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
 npm run dev
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+## Setup Notes
 
-## Building
+- Enable Google provider in Supabase → Authentication → Providers
+- Add /auth/callback to Supabase Redirect URLs
+- Add Supabase callback URL to Google Cloud OAuth Authorized redirect URIs
+- Run the SQL above in Supabase SQL Editor
 
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Built with ☕ and curiosity about life beyond React.
