@@ -170,7 +170,11 @@
               <form
                 method="POST"
                 action="?/delete"
-                use:enhance
+                use:enhance={() => {
+                  return async ({ update }) => {
+                    await update({ invalidateAll: true });
+                  };
+                }}
                 onsubmit={(e) => {
                   if (!confirm("Hapus post ini?")) e.preventDefault();
                 }}
@@ -184,7 +188,12 @@
               <form
                 method="POST"
                 action="?/update"
-                use:enhance
+                use:enhance={() => {
+                  return async ({ update }) => {
+                    await update({ reset: false, invalidateAll: true });
+                    editingId = null;
+                  };
+                }}
                 class="mt-2 space-y-2"
               >
                 <input type="hidden" name="id" value={post.id} />
