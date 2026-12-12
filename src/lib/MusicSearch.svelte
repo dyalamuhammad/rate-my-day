@@ -99,8 +99,7 @@
               class="shrink-0 w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center"
               aria-label="Preview"
             >
-              {#if audioManager.currentId === r.trackId}
-                <!-- Pause Icon -->
+              {#if audioManager.currentId === r.trackId && audioManager.isPlaying}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -111,7 +110,6 @@
                   <rect x="14" y="4" width="4" height="16" rx="1" />
                 </svg>
               {:else}
-                <!-- Play Icon -->
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"

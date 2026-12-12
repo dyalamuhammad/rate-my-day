@@ -3,8 +3,9 @@
 
   let { id, title, artist, cover, previewUrl } = $props();
 
-  let playing = $derived(audioManager.currentId === id);
-
+  let playing = $derived(
+    audioManager.currentId === id && audioManager.isPlaying,
+  );
   function toggle() {
     if (!previewUrl) return;
     audioManager.play(id, previewUrl);
