@@ -27,7 +27,10 @@ export const actions = {
     const form = await request.formData();
     const mood = form.get("mood");
     const highlight = form.get("highlight");
-    const song = form.get("song");
+    const songTitle = form.get("song_title") || null;
+    const songArtist = form.get("song_artist") || null;
+    const songCover = form.get("song_cover_url") || null;
+    const songPreview = form.get("song_preview_url") || null;
     const rating = Number(form.get("rating"));
 
     if (!mood || !highlight)
@@ -40,7 +43,10 @@ export const actions = {
       user_id: user.id,
       mood,
       highlight,
-      song: song || null,
+      song_title: songTitle,
+      song_artist: songArtist,
+      song_cover_url: songCover,
+      song_preview_url: songPreview,
       rating,
     });
 
@@ -72,7 +78,10 @@ export const actions = {
     const id = form.get("id");
     const highlight = form.get("highlight");
     const mood = form.get("mood");
-    const song = form.get("song");
+    const songTitle = form.get("song_title") || null;
+    const songArtist = form.get("song_artist") || null;
+    const songCover = form.get("song_cover_url") || null;
+    const songPreview = form.get("song_preview_url") || null;
     const rating = Number(form.get("rating"));
 
     if (!MOODS.includes(mood))
@@ -80,7 +89,15 @@ export const actions = {
 
     const { error } = await locals.supabase
       .from("vibe_posts")
-      .update({ highlight, mood, song: song || null, rating })
+      .update({
+        highlight,
+        mood,
+        song_title: songTitle,
+        song_artist: songArtist,
+        song_cover_url: songCover,
+        song_preview_url: songPreview,
+        rating,
+      })
       .eq("id", id)
       .eq("user_id", user.id);
 

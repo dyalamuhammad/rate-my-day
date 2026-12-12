@@ -3,6 +3,8 @@
   import { supabase } from "#lib/supabaseClient.js";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
+  import MusicSearch from "#lib/MusicSearch.svelte";
+  import SongCard from "#lib/SongCard.svelte";
 
   let { data, form } = $props();
 
@@ -117,11 +119,7 @@
         class="w-full border p-2 rounded"
         required
       />
-      <input
-        name="song"
-        placeholder="Lagu yang lagi diputar (opsional)"
-        class="w-full border p-2 rounded"
-      />
+      <MusicSearch />
       <select name="rating" class="w-full border p-2 rounded">
         <option value="5">⭐⭐⭐⭐⭐</option>
         <option value="4">⭐⭐⭐⭐</option>
@@ -207,10 +205,15 @@
                   value={post.highlight}
                   class="w-full border p-1 rounded text-sm"
                 />
-                <input
-                  name="song"
-                  value={post.song ?? ""}
-                  class="w-full border p-1 rounded text-sm"
+                <MusicSearch
+                  initial={post.song_title
+                    ? {
+                        title: post.song_title,
+                        artist: post.song_artist,
+                        cover: post.song_cover_url,
+                        previewUrl: post.song_preview_url,
+                      }
+                    : null}
                 />
                 <select name="rating" class="w-full border p-1 rounded text-sm">
                   {#each [5, 4, 3, 2, 1] as r}
@@ -226,9 +229,16 @@
             {/if}
           {/if}
           <p class="mt-1">{post.highlight}</p>
-          {#if post.song}<p class="text-sm text-gray-600">
-              🎵 {post.song}
-            </p>{/if}
+          {#if post.song_title}
+            <SongCard
+              title={post.song_title}
+              artist={post.song_artist}
+              cover={post.song_cover_url}
+              previewUrl={post.song_preview_url}
+            />
+          {:else if post.song}
+            <p class="text-sm text-gray-600">🎵 {post.song}</p>
+          {/if}
         </div>
       {/each}
     {/if}
