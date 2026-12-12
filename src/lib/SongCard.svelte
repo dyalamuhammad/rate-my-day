@@ -1,22 +1,13 @@
 <script>
-  let { title, artist, cover, previewUrl } = $props();
+  import { audioManager } from "#lib/audioManager.svelte.js";
 
-  let audio = $state(null);
-  let playing = $state(false);
+  let { id, title, artist, cover, previewUrl } = $props();
+
+  let playing = $derived(audioManager.currentId === id);
 
   function toggle() {
     if (!previewUrl) return;
-    if (!audio) {
-      audio = new Audio(previewUrl);
-      audio.addEventListener("ended", () => (playing = false));
-      audio.addEventListener("pause", () => (playing = false));
-      audio.addEventListener("play", () => (playing = true));
-    }
-    if (playing) {
-      audio.pause();
-    } else {
-      audio.play();
-    }
+    audioManager.play(id, previewUrl);
   }
 </script>
 
@@ -32,7 +23,7 @@
     <button
       type="button"
       onclick={toggle}
-      class="shrink-0 w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-gray-700 transition-colors"
+      class="shrink-0 w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center"
       aria-label={playing ? "Pause" : "Play"}
     >
       {#if playing}

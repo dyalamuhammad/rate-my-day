@@ -22,6 +22,7 @@
         <p class="mt-1">{post.highlight}</p>
         {#if post.song_title}
           <SongCard
+            id={post.id}
             title={post.song_title}
             artist={post.song_artist}
             cover={post.song_cover_url}

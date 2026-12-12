@@ -1,11 +1,16 @@
 <script>
   import "../app.css";
   import { page } from "$app/state";
+  import { audioManager } from "#lib/audioManager.svelte.js";
+  import { afterNavigate } from "$app/navigation";
   let { data, children } = $props();
 
   let hideNav = $derived(
     page.url.pathname === "/login" || page.url.pathname === "/register",
   );
+  afterNavigate(() => {
+    audioManager.stop();
+  });
 </script>
 
 {#if !hideNav}
