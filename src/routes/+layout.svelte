@@ -19,7 +19,7 @@
       <a href="/" class="font-bold">Vibe</a>
       <div class="flex gap-4 text-sm items-center">
         {#if data.user}
-          <a href="/me" class="hover:underline">{data.user.email}</a>
+          <a href="/me" class="hover:underline">{data.user.name}</a>
           <form method="POST" action="/logout">
             <button class="text-red-500 hover:underline">Logout</button>
           </form>
