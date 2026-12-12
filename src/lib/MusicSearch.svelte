@@ -1,4 +1,5 @@
 <script>
+  import { audioManager } from "#lib/audioManager.svelte.js";
   let { onselect = () => {}, initial = null } = $props();
 
   let results = $state([]);
@@ -30,18 +31,23 @@
     timer = setTimeout(() => search(query), 500);
   }
 
-  function pick(item) {
-    selected = item;
-    results = [];
-    query = `${item.title} — ${item.artist}`;
-    onselect(item);
-  }
-
   function clear() {
     selected = null;
     query = "";
     results = [];
     onselect(null);
+  }
+  function preview(item, e) {
+    e.stopPropagation(); // jangan sampai memicu pick()
+    if (!item.previewUrl) return;
+    audioManager.play(item.trackId, item.previewUrl);
+  }
+  function pick(item) {
+    audioManager.stop();
+    selected = item;
+    results = [];
+    query = `${item.title} — ${item.artist}`;
+    onselect(item);
   }
 </script>
 
@@ -71,11 +77,11 @@
   {#if results.length > 0}
     <ul class="border rounded max-h-60 overflow-y-auto divide-y">
       {#each results as r (r.trackId)}
-        <li>
+        <li class="flex items-center gap-2 p-2 hover:bg-gray-50">
           <button
             type="button"
             onclick={() => pick(r)}
-            class="w-full flex items-center gap-3 p-2 hover:bg-gray-50 text-left"
+            class="flex items-center gap-3 flex-1 text-left min-w-0"
           >
             {#if r.cover}
               <img src={r.cover} alt="" class="w-10 h-10 rounded" />
@@ -85,6 +91,40 @@
               <p class="text-xs text-gray-500 truncate">{r.artist}</p>
             </div>
           </button>
+
+          {#if r.previewUrl}
+            <button
+              type="button"
+              onclick={(e) => preview(r, e)}
+              class="shrink-0 w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center"
+              aria-label="Preview"
+            >
+              {#if audioManager.currentId === r.trackId}
+                <!-- Pause Icon -->
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="w-4 h-4"
+                >
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              {:else}
+                <!-- Play Icon -->
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="w-4 h-4 ml-0.5"
+                >
+                  <path
+                    d="M7 4.5a1 1 0 0 1 1.5-.86l11 6.5a1 1 0 0 1 0 1.72l-11 6.5A1 1 0 0 1 7 17.5v-13Z"
+                  />
+                </svg>
+              {/if}
+            </button>
+          {/if}
         </li>
       {/each}
     </ul>
