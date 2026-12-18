@@ -1,7 +1,112 @@
 @import "tailwindcss";
 
-html,
-body {
-  touch-action: manipulation;
-  -webkit-text-size-adjust: 100%;
+@theme {
+  --color-surface: #fff6e5;
+  --color-on-surface: #1a1a1a;
+  --color-surface-card: #ffffff;
+  --color-on-surface-card: #1a1a1a;
+  --color-surface-muted: #f5ead4;
+  --color-on-surface-muted: #4a463f;
+  --color-primary: #52d681;
+  --color-on-primary: #1a1a1a;
+  --color-secondary: #ffd23f;
+  --color-on-secondary: #1a1a1a;
+  --color-error: #d93829;
+  --color-on-error: #ffffff;
+  --color-outline: #1a1a1a;
+  --color-outline-subtle: #d9ceb8;
+
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-none: 0px;
+  --radius-DEFAULT: 0px;
+
+  --shadow-pixel: 4px 4px 0 #1a1a1a;
+  --shadow-pixel-sm: 2px 2px 0 #1a1a1a;
+  --shadow-pixel-lg: 6px 6px 0 #1a1a1a;
+}
+
+html {
+  font-family: var(--font-sans);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+* {
+  border-radius: 0 !important;
+}
+
+@layer components {
+  .pixel-border {
+    border: 2px solid var(--color-outline);
+  }
+
+  .pixel-shadow {
+    box-shadow: var(--shadow-pixel);
+  }
+
+  .pixel-card {
+    background: var(--color-surface-card);
+    border: 2px solid var(--color-outline);
+    box-shadow: var(--shadow-pixel);
+  }
+
+  .pixel-card-owner {
+    background: var(--color-surface-card);
+    border: 3px solid var(--color-outline);
+    box-shadow: var(--shadow-pixel-lg);
+  }
+
+  .pixel-btn {
+    border: 2px solid var(--color-outline);
+    box-shadow: var(--shadow-pixel);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    transition:
+      transform 80ms steps(2, end),
+      box-shadow 80ms steps(2, end);
+  }
+
+  .pixel-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-pixel-sm);
+  }
+
+  .pixel-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+
+  .pixel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: var(--shadow-pixel);
+  }
+
+  .pixel-btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  .pixel-btn-danger {
+    background: var(--color-error);
+    color: var(--color-on-error);
+  }
+
+  .pixel-input {
+    border: 2px solid var(--color-outline);
+    background: var(--color-surface-card);
+    color: var(--color-on-surface-card);
+    padding: 0.5rem;
+    width: 100%;
+    outline: none;
+  }
+
+  .pixel-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary);
+  }
 }

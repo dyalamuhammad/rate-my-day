@@ -6,40 +6,43 @@
   let playing = $derived(
     audioManager.currentId === id && audioManager.isPlaying,
   );
+
   function toggle() {
     if (!previewUrl) return;
     audioManager.play(id, previewUrl);
   }
 </script>
 
-<div class="mt-2 flex items-center gap-3">
+<div class="mt-3 flex items-center gap-3">
   {#if cover}
-    <img src={cover} alt="" class="w-10 h-10 rounded" />
+    <img
+      src={cover}
+      alt=""
+      class="w-12 h-12 border-2 border-outline shrink-0"
+    />
   {/if}
   <div class="min-w-0 flex-1">
-    <p class="text-sm font-medium truncate">🎵 {title}</p>
-    <p class="text-xs text-gray-500 truncate">{artist}</p>
+    <p class="text-sm font-semibold truncate">🎵 {title}</p>
+    <p class="text-xs text-on-surface-muted truncate">{artist}</p>
   </div>
   {#if previewUrl}
     <button
       type="button"
       onclick={toggle}
-      class="shrink-0 w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center"
+      class="shrink-0 w-9 h-9 pixel-btn p-0 flex items-center justify-center"
       aria-label={playing ? "Pause" : "Play"}
     >
       {#if playing}
-        <!-- Pause Icon -->
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="currentColor"
           class="w-4 h-4"
         >
-          <rect x="6" y="4" width="4" height="16" rx="1" />
-          <rect x="14" y="4" width="4" height="16" rx="1" />
+          <rect x="6" y="4" width="4" height="16" />
+          <rect x="14" y="4" width="4" height="16" />
         </svg>
       {:else}
-        <!-- Play Icon -->
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"

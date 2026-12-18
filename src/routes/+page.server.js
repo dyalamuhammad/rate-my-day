@@ -43,6 +43,8 @@ export const actions = {
       user_id: user.id,
       mood,
       highlight,
+      user_name:
+        user.user_metadata?.full_name || user.user_metadata?.name || user.email,
       song_title: songTitle,
       song_artist: songArtist,
       song_cover_url: songCover,

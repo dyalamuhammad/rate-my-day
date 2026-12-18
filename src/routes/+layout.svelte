@@ -3,35 +3,52 @@
   import { page } from "$app/state";
   import { audioManager } from "#lib/audioManager.svelte.js";
   import { afterNavigate } from "$app/navigation";
+
   let { data, children } = $props();
 
   let hideNav = $derived(
     page.url.pathname === "/login" || page.url.pathname === "/register",
   );
+  let scrolled = $state(false);
+
+  function onScroll() {
+    scrolled = window.scrollY > 8;
+  }
+
   afterNavigate(() => {
     audioManager.stop();
   });
 </script>
 
+<svelte:window onscroll={onScroll} />
+
 {#if !hideNav}
-  <nav class="border-b bg-white">
-    <div class="max-w-2xl mx-auto p-4 flex justify-between items-center">
-      <a href="/" class="font-bold">Vibe</a>
-      <div class="flex gap-4 text-sm items-center">
+  <nav
+    class="sticky top-0 z-50 border-b-2 border-outline transition-colors duration-120
+      {scrolled ? 'bg-surface/90 backdrop-blur-sm' : 'bg-surface'}"
+  >
+    <div
+      class="max-w-[640px] mx-auto px-4 py-3 flex justify-between items-center"
+    >
+      <a href="/" class="font-extrabold text-lg tracking-tight">Vibe</a>
+      <div class="flex gap-3 text-sm items-center">
         {#if data.user}
-          <a href="/me" class="hover:underline">{data.user.name}</a>
+          <a href="/me" class="font-semibold hover:underline">
+            {data.user.name}
+          </a>
           <form method="POST" action="/logout">
-            <button class="text-red-500 hover:underline">Logout</button>
+            <button class="pixel-btn pixel-btn-secondary text-xs px-3 py-1">
+              Logout
+            </button>
           </form>
         {:else}
-          <a href="/login" class="hover:underline">Login</a>
-          <a href="/register" class="hover:underline">Register</a>
+          <a href="/login" class="pixel-btn text-xs px-3 py-1">Login</a>
         {/if}
       </div>
     </div>
   </nav>
 {/if}
 
-<main>
+<main class="bg-surface min-h-screen">
   {@render children()}
 </main>

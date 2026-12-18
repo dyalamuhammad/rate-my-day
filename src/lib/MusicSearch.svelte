@@ -1,11 +1,12 @@
 <script>
   import { audioManager } from "#lib/audioManager.svelte.js";
+
   let { onselect = () => {}, initial = null } = $props();
 
+  let query = $state(initial ? `${initial.title} — ${initial.artist}` : "");
   let results = $state([]);
   let loading = $state(false);
   let selected = $state(initial);
-  let query = $state(initial ? `${initial.title} — ${initial.artist}` : "");
   let timer;
 
   async function search(q) {
@@ -31,17 +32,6 @@
     timer = setTimeout(() => search(query), 500);
   }
 
-  function clear() {
-    selected = null;
-    query = "";
-    results = [];
-    onselect(null);
-  }
-  function preview(item, e) {
-    e.stopPropagation(); // jangan sampai memicu pick()
-    if (!item.previewUrl) return;
-    audioManager.play(item.trackId, item.previewUrl);
-  }
   function pick(item) {
     audioManager.stop();
     selected = item;
@@ -49,46 +39,70 @@
     query = `${item.title} — ${item.artist}`;
     onselect(item);
   }
+
+  function clear() {
+    selected = null;
+    query = "";
+    results = [];
+    onselect(null);
+  }
+
+  function preview(item, e) {
+    e.stopPropagation();
+    if (!item.previewUrl) return;
+    audioManager.play(item.trackId, item.previewUrl);
+  }
 </script>
 
 <div class="space-y-2">
-  <div class="relative">
-    <input
-      value={query}
-      oninput={onInput}
-      placeholder="Cari lagu (min 3 huruf)"
-      class="w-full border p-2 rounded"
-    />
-    {#if selected}
-      <button
-        type="button"
-        onclick={clear}
-        class="absolute right-2 top-1/2 -translate-y-1/2 text-red-500 text-sm"
-      >
-        ✕
-      </button>
-    {/if}
-  </div>
+  <label class="flex flex-col gap-xs">
+    <span class="font-label text-label-sm font-semibold">
+      Lagu dari iTunes (opsional)
+    </span>
+    <div class="relative">
+      <input
+        value={query}
+        oninput={onInput}
+        placeholder="Cari lagu (min 3 huruf)"
+        class="pixel-input pr-8"
+      />
+      {#if selected}
+        <button
+          type="button"
+          onclick={clear}
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-error font-bold text-sm"
+        >
+          ✕
+        </button>
+      {/if}
+    </div>
+  </label>
 
   {#if loading}
-    <p class="text-xs text-gray-500">Mencari...</p>
+    <p class="text-xs text-on-surface-muted">Mencari...</p>
   {/if}
 
   {#if results.length > 0}
-    <ul class="border rounded max-h-60 overflow-y-auto divide-y">
+    <ul
+      class="pixel-card max-h-60 overflow-y-auto divide-y-2 divide-outline-subtle"
+    >
       {#each results as r (r.trackId)}
-        <li class="flex items-center gap-2 p-2 hover:bg-gray-50">
+        <li class="flex items-center gap-2 p-2 hover:bg-surface-muted">
           <button
             type="button"
             onclick={() => pick(r)}
             class="flex items-center gap-3 flex-1 text-left min-w-0"
           >
             {#if r.cover}
-              <img src={r.cover} alt="" class="w-10 h-10 rounded" />
+              <img
+                src={r.cover}
+                alt=""
+                class="w-10 h-10 border-2 border-outline shrink-0"
+              />
             {/if}
             <div class="min-w-0">
-              <p class="text-sm font-medium truncate">{r.title}</p>
-              <p class="text-xs text-gray-500 truncate">{r.artist}</p>
+              <p class="text-sm font-semibold truncate">{r.title}</p>
+              <p class="text-xs text-on-surface-muted truncate">{r.artist}</p>
             </div>
           </button>
 
@@ -96,31 +110,10 @@
             <button
               type="button"
               onclick={(e) => preview(r, e)}
-              class="shrink-0 w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center"
+              class="shrink-0 w-8 h-8 pixel-btn p-0 flex items-center justify-center text-xs"
               aria-label="Preview"
             >
-              {#if audioManager.currentId === r.trackId && audioManager.isPlaying}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  class="w-4 h-4"
-                >
-                  <rect x="6" y="4" width="4" height="16" rx="1" />
-                  <rect x="14" y="4" width="4" height="16" rx="1" />
-                </svg>
-              {:else}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  class="w-4 h-4 ml-0.5"
-                >
-                  <path
-                    d="M7 4.5a1 1 0 0 1 1.5-.86l11 6.5a1 1 0 0 1 0 1.72l-11 6.5A1 1 0 0 1 7 17.5v-13Z"
-                  />
-                </svg>
-              {/if}
+              {audioManager.currentId === r.trackId ? "❚❚" : "▶"}
             </button>
           {/if}
         </li>
@@ -129,18 +122,21 @@
   {/if}
 
   {#if selected}
-    <div class="flex items-center gap-3 border rounded p-2 bg-gray-50">
+    <div class="pixel-card flex items-center gap-3 p-2 bg-surface-muted">
       {#if selected.cover}
-        <img src={selected.cover} alt="" class="w-12 h-12 rounded" />
+        <img
+          src={selected.cover}
+          alt=""
+          class="w-12 h-12 border-2 border-outline shrink-0"
+        />
       {/if}
       <div class="min-w-0">
-        <p class="text-sm font-medium truncate">{selected.title}</p>
-        <p class="text-xs text-gray-500 truncate">{selected.artist}</p>
+        <p class="text-sm font-semibold truncate">{selected.title}</p>
+        <p class="text-xs text-on-surface-muted truncate">{selected.artist}</p>
       </div>
     </div>
   {/if}
 
-  <!-- hidden fields supaya ikut terkirim ke form action -->
   <input type="hidden" name="song_title" value={selected?.title ?? ""} />
   <input type="hidden" name="song_artist" value={selected?.artist ?? ""} />
   <input type="hidden" name="song_cover_url" value={selected?.cover ?? ""} />
