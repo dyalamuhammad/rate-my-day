@@ -8,8 +8,6 @@
   import StarRating from "#lib/StarRating.svelte";
 
   let { data, form } = $props();
-  let newRating = $state(5);
-  let editRating = $state({});
 
   let posts = $state(data.posts ?? []);
   let user = $derived(data.user);
@@ -18,6 +16,8 @@
   let loading = $state(true);
   let selectedMood = $state(data.mood ?? "");
   let selectedRating = $state(data.minRating ?? 0);
+  let newRating = $state(5);
+  let editRating = $state({});
 
   $effect(() => {
     posts = data.posts ?? [];
@@ -59,6 +59,7 @@
     selectedRating = 0;
     goto("/", { reset: false });
   }
+
   function timeAgo(dateStr) {
     const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
     if (diff < 60) return "Baru saja";
@@ -125,6 +126,7 @@
         <h2 class="text-title-md font-bold">Gimana harimu?</h2>
         <span class="text-label-sm text-on-surface-muted">Rate My Day</span>
       </div>
+
       {#if form?.message}
         <p class="text-error text-sm font-semibold">{form.message}</p>
       {/if}
@@ -160,6 +162,7 @@
           required
         />
       </label>
+
       <MusicSearch />
 
       <button disabled={submitting} class="pixel-btn w-full">
@@ -187,147 +190,152 @@
             ? "pixel-card-owner p-4"
             : "pixel-card p-4"}
         >
-          <div class="flex justify-between text-sm text-on-surface-muted mb-2">
-            <div class="flex items-center gap-2">
+          {#if editingId === post.id}
+            <div class="flex items-center gap-2 mb-3">
               <span
-                class="px-2 py-0.5 bg-secondary text-on-secondary text-label-sm font-semibold border-2 border-outline"
+                class="px-2 py-0.5 bg-secondary uppercase text-on-primary text-label-sm font-semibold border-2 border-outline"
               >
-                {post.mood}
-              </span>
-              <span class="text-secondary tracking-tight text-sm">
-                {"★".repeat(post.rating ?? 0)}<span class="text-outline-subtle">
-                  {"★".repeat(5 - (post.rating ?? 0))}
-                </span>
+                Mode edit
               </span>
             </div>
-            <span class="tabular-nums text-label-sm">
-              {post.user_name ?? "User"} • {timeAgo(post.created_at)}
-            </span>
-          </div>
 
-          <p class="mt-2">{post.highlight}</p>
-
-          {#if post.song_title}
-            <SongCard
-              id={post.id}
-              title={post.song_title}
-              artist={post.song_artist}
-              cover={post.song_cover_url}
-              previewUrl={post.song_preview_url}
-            />
-          {:else if post.song}
-            <p class="text-sm text-on-surface-muted mt-2">🎵 {post.song}</p>
-          {/if}
-
-          {#if user && post.user_id === user.id}
-            <div class="flex gap-2 mt-3 text-xs">
-              <button
-                onclick={() => {
-                  editingId = editingId === post.id ? null : post.id;
-                  if (editingId === post.id)
-                    editRating = { ...editRating, [post.id]: post.rating ?? 5 };
-                }}
-                class="pixel-btn pixel-btn-secondary px-2 py-1 text-xs"
-              >
-                {editingId === post.id ? "Batal" : "Edit"}
-              </button>
-              <form
-                method="POST"
-                action="?/delete"
-                use:enhance={() => {
-                  return async ({ update }) => {
-                    await update({ invalidateAll: true });
-                  };
-                }}
-                onsubmit={(e) => {
-                  if (!confirm("Hapus post ini?")) e.preventDefault();
-                }}
-              >
-                <input type="hidden" name="id" value={post.id} />
-                <button class="pixel-btn pixel-btn-danger px-2 py-1 text-xs">
-                  Hapus
-                </button>
-              </form>
-            </div>
-            <div
-              class={user && post.user_id === user.id
-                ? "pixel-card-owner p-4"
-                : "pixel-card p-4"}
+            <form
+              method="POST"
+              action="?/update"
+              use:enhance={() => {
+                return async ({ update }) => {
+                  await update({ reset: false, invalidateAll: true });
+                  editingId = null;
+                };
+              }}
+              class="space-y-3"
             >
-              {#if editingId === post.id}
+              <input type="hidden" name="id" value={post.id} />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex flex-col gap-xs">
+                  <span class="font-label text-label-sm font-semibold">
+                    Mood
+                  </span>
+                  <select name="mood" class="pixel-input text-sm">
+                    {#each ["happy", "capek", "produktif", "biasa"] as m}
+                      <option value={m} selected={post.mood === m}>{m}</option>
+                    {/each}
+                  </select>
+                </label>
+
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-sm font-semibold">
+                    Rating (1-5)
+                  </span>
+                  <StarRating bind:value={editRating[post.id]} name="rating" />
+                </div>
+              </div>
+
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm font-semibold">
+                  Highlight hari ini
+                </span>
+                <input
+                  name="highlight"
+                  value={post.highlight}
+                  class="pixel-input text-sm"
+                />
+              </label>
+
+              <MusicSearch
+                initial={post.song_title
+                  ? {
+                      title: post.song_title,
+                      artist: post.song_artist,
+                      cover: post.song_cover_url,
+                      previewUrl: post.song_preview_url,
+                    }
+                  : null}
+              />
+
+              <div class="flex gap-2">
+                <button class="pixel-btn flex-1 text-sm">Simpan</button>
+                <button
+                  type="button"
+                  onclick={() => (editingId = null)}
+                  class="pixel-btn pixel-btn-secondary flex-1 text-sm"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          {:else}
+            <div
+              class="flex justify-between text-sm text-on-surface-muted mb-2"
+            >
+              <div class="flex items-center gap-2">
+                <span
+                  class="px-2 py-0.5 bg-secondary text-on-secondary text-label-sm font-semibold border-2 border-outline"
+                >
+                  {post.mood}
+                </span>
+                <span class="text-secondary tracking-tight text-sm">
+                  {"★".repeat(post.rating ?? 0)}<span
+                    class="text-outline-subtle"
+                  >
+                    {"★".repeat(5 - (post.rating ?? 0))}
+                  </span>
+                </span>
+              </div>
+              <span class="tabular-nums text-label-sm">
+                {post.user_name ?? "User"} • {timeAgo(post.created_at)}
+              </span>
+            </div>
+
+            <p class="mt-2">{post.highlight}</p>
+
+            {#if post.song_title}
+              <SongCard
+                id={post.id}
+                title={post.song_title}
+                artist={post.song_artist}
+                cover={post.song_cover_url}
+                previewUrl={post.song_preview_url}
+              />
+            {:else if post.song}
+              <p class="text-sm text-on-surface-muted mt-2">🎵 {post.song}</p>
+            {/if}
+
+            {#if user && post.user_id === user.id}
+              <div class="flex gap-2 mt-3 text-xs">
+                <button
+                  onclick={() => {
+                    editingId = editingId === post.id ? null : post.id;
+                    if (editingId === post.id)
+                      editRating = {
+                        ...editRating,
+                        [post.id]: post.rating ?? 5,
+                      };
+                  }}
+                  class="pixel-btn pixel-btn-secondary px-2 py-1 text-xs"
+                >
+                  {editingId === post.id ? "Batal" : "Edit"}
+                </button>
                 <form
                   method="POST"
-                  action="?/update"
+                  action="?/delete"
                   use:enhance={() => {
                     return async ({ update }) => {
-                      await update({ reset: false, invalidateAll: true });
-                      editingId = null;
+                      await update({ invalidateAll: true });
                     };
                   }}
-                  class="mt-3 space-y-3"
+                  onsubmit={(e) => {
+                    if (!confirm("Hapus post ini?")) e.preventDefault();
+                  }}
                 >
                   <input type="hidden" name="id" value={post.id} />
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="flex flex-col gap-xs">
-                      <span class="font-label text-label-sm font-semibold">
-                        Mood
-                      </span>
-                      <select name="mood" class="pixel-input text-sm">
-                        {#each ["happy", "capek", "produktif", "biasa"] as m}
-                          <option value={m} selected={post.mood === m}>
-                            {m}
-                          </option>
-                        {/each}
-                      </select>
-                    </label>
-
-                    <div class="flex flex-col gap-xs">
-                      <span class="font-label text-label-sm font-semibold">
-                        Rating (1-5)
-                      </span>
-                      <StarRating
-                        bind:value={editRating[post.id]}
-                        name="rating"
-                      />
-                    </div>
-                  </div>
-
-                  <label class="flex flex-col gap-xs">
-                    <span class="font-label text-label-sm font-semibold">
-                      Highlight hari ini
-                    </span>
-                    <input
-                      name="highlight"
-                      value={post.highlight}
-                      class="pixel-input text-sm"
-                    />
-                  </label>
-
-                  <MusicSearch
-                    initial={post.song_title
-                      ? {
-                          title: post.song_title,
-                          artist: post.song_artist,
-                          cover: post.song_cover_url,
-                          previewUrl: post.song_preview_url,
-                        }
-                      : null}
-                  />
-
-                  <div class="flex gap-2">
-                    <button class="pixel-btn flex-1 text-sm">Simpan</button>
-                    <button
-                      type="button"
-                      onclick={() => (editingId = null)}
-                      class="pixel-btn pixel-btn-secondary flex-1 text-sm"
-                    >
-                      Batal
-                    </button>
-                  </div>
+                  <button class="pixel-btn pixel-btn-danger px-2 py-1 text-xs">
+                    Hapus
+                  </button>
                 </form>
-              {/if}
-            </div>
+              </div>
+            {/if}
           {/if}
         </div>
       {/each}
