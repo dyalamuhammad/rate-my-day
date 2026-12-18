@@ -78,7 +78,7 @@
     <select
       bind:value={selectedMood}
       onchange={applyFilter}
-      class="pixel-input w-auto"
+      class="pixel-input pixel-select w-auto"
     >
       <option value="">Semua mood</option>
       <option value="happy">Happy</option>
@@ -179,9 +179,12 @@
   {#if loading}
     <p class="text-sm text-on-surface-muted">Memuat feed...</p>
   {:else if posts.length === 0}
-    <p class="text-sm text-on-surface-muted">
-      Belum ada vibe hari ini. Jadi yang pertama!
-    </p>
+    <div class="pixel-card p-6 text-center space-y-2">
+      <p class="text-2xl">✦</p>
+      <p class="text-sm text-on-surface-muted">
+        Belum ada vibe hari ini. Jadi yang pertama!
+      </p>
+    </div>
   {:else}
     <div class="space-y-4">
       {#each posts as post (post.id)}

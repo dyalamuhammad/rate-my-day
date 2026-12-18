@@ -87,7 +87,7 @@
       class="pixel-card max-h-60 overflow-y-auto divide-y-2 divide-outline-subtle"
     >
       {#each results as r (r.trackId)}
-        <li class="flex items-center gap-2 p-2 hover:bg-surface-muted">
+        <li class="flex items-center gap-2 p-2 pixel-dropdown-item">
           <button
             type="button"
             onclick={() => pick(r)}
